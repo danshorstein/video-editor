@@ -1,0 +1,19 @@
+# Environments
+venv/
+env/
+.venv/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# macOS
+.DS_Store
+
+# Video files (don't accidentally commit recordings)
+*.mov
+*.mp4
+*.mkv
+*.avi
+*.m4v

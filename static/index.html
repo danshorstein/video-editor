@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pythonic Accountant — Video Editor</title>
+  <meta name="description" content="Local video editor for trimming and volume-normalizing your Pythonic Accountant recordings before publishing to YouTube." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <div class="app-wrapper">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-icon">🎬</div>
+      <div class="header-text">
+        <h1 class="app-title">Video Editor</h1>
+        <p class="app-subtitle">Pythonic Accountant Studio</p>
+      </div>
+      <div class="header-badge">YouTube Ready</div>
+    </header>
+
+    <!-- Main content -->
+    <main class="app-main">
+
+      <!-- ── STEP 1: File Selection ── -->
+      <section class="card" id="section-file">
+        <div class="card-header">
+          <span class="step-badge">01</span>
+          <h2 class="card-title">Select Recording</h2>
+        </div>
+
+        <div class="drop-zone" id="drop-zone">
+          <div class="drop-icon">📁</div>
+          <p class="drop-primary">Drop your .mov or .mp4 here</p>
+          <p class="drop-secondary">or click Browse to pick a file</p>
+          <button class="btn btn-secondary" id="btn-browse" type="button">Browse…</button>
+        </div>
+
+        <div class="file-path-row">
+          <input
+            id="file-path-input"
+            class="path-input"
+            type="text"
+            placeholder="Or paste the full file path here…"
+            spellcheck="false"
+            autocomplete="off"
+          />
+          <button class="btn btn-primary" id="btn-analyze" type="button">Analyze ▶</button>
+        </div>
+      </section>
+
+      <!-- ── File Info Bar (hidden until analyzed) ── -->
+      <div class="info-bar hidden" id="info-bar">
+        <div class="info-chip" id="info-filename">
+          <span class="info-label">File</span>
+          <span class="info-value" id="val-filename">—</span>
+        </div>
+        <div class="info-chip">
+          <span class="info-label">Duration</span>
+          <span class="info-value" id="val-duration">—</span>
+        </div>
+        <div class="info-chip loudness-chip" id="loudness-chip">
+          <span class="info-label">Detected LUFS</span>
+          <span class="info-value" id="val-lufs">—</span>
+        </div>
+        <div class="info-chip" id="info-status-chip">
+          <span class="info-label">Status</span>
+          <span class="info-value" id="val-status">—</span>
+        </div>
+      </div>
+
+      <!-- ── STEP 2: Trim ── -->
+      <section class="card hidden" id="section-trim">
+        <div class="card-header">
+          <span class="step-badge">02</span>
+          <h2 class="card-title">Trim</h2>
+          <label class="toggle-label" for="trim-enabled">
+            <input type="checkbox" id="trim-enabled" checked />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+
+        <div class="trim-body" id="trim-body">
+          <!-- Timeline -->
+          <div class="timeline-wrap">
+            <div class="timeline-track" id="timeline-track">
+              <div class="timeline-range" id="timeline-range"></div>
+              <input type="range" class="range-input range-start" id="range-start"
+                     min="0" max="100" value="0" step="0.01" />
+              <input type="range" class="range-input range-end" id="range-end"
+                     min="0" max="100" value="100" step="0.01" />
+            </div>
+            <div class="timeline-labels">
+              <span id="tl-start">0:00</span>
+              <span id="tl-mid">—</span>
+              <span id="tl-end">—</span>
+            </div>
+          </div>
+
+          <!-- Time inputs -->
+          <div class="time-inputs">
+            <div class="time-field">
+              <label class="field-label" for="input-start">Start</label>
+              <input type="text" id="input-start" class="time-input" value="0:00:00" />
+            </div>
+            <div class="time-divider">→</div>
+            <div class="time-field">
+              <label class="field-label" for="input-end">End</label>
+              <input type="text" id="input-end" class="time-input" value="0:00:00" />
+            </div>
+            <div class="time-summary" id="trim-summary">Full video</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── STEP 3: Audio ── -->
+      <section class="card hidden" id="section-audio">
+        <div class="card-header">
+          <span class="step-badge">03</span>
+          <h2 class="card-title">Audio Normalization</h2>
+          <label class="toggle-label" for="audio-enabled">
+            <input type="checkbox" id="audio-enabled" checked />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+
+        <div class="audio-body" id="audio-body">
+          <div class="audio-meter-row">
+            <div class="meter-block">
+              <div class="meter-label">Current</div>
+              <div class="meter-bar-wrap">
+                <div class="meter-bar" id="meter-current"></div>
+              </div>
+              <div class="meter-value" id="meter-current-val">—</div>
+            </div>
+            <div class="meter-arrow">→</div>
+            <div class="meter-block">
+              <div class="meter-label">Target</div>
+              <div class="meter-bar-wrap">
+                <div class="meter-bar meter-target" id="meter-target"></div>
+              </div>
+              <div class="meter-value" id="meter-target-val">-14 LUFS</div>
+            </div>
+          </div>
+
+          <div class="lufs-slider-row">
+            <label class="field-label" for="lufs-slider">Target LUFS</label>
+            <div class="slider-group">
+              <span class="slider-limit">-30</span>
+              <input type="range" id="lufs-slider" min="-30" max="-5" value="-14" step="0.5" />
+              <span class="slider-limit">-5</span>
+            </div>
+            <span class="lufs-value-display" id="lufs-display">-14 LUFS</span>
+          </div>
+
+          <div class="audio-info-row">
+            <div class="audio-tag">
+              <span class="tag-icon">🎚️</span>
+              Dynamic compression ON — ratio 3:1
+            </div>
+            <div class="audio-tag">
+              <span class="tag-icon">📻</span>
+              EBU R128 2-pass normalization
+            </div>
+            <div class="audio-tag">
+              <span class="tag-icon">▶️</span>
+              YouTube standard (-14 LUFS)
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── STEP 4: Export ── -->
+      <section class="card hidden" id="section-export">
+        <div class="card-header">
+          <span class="step-badge">04</span>
+          <h2 class="card-title">Export</h2>
+        </div>
+
+        <div class="export-body">
+          <div class="export-summary" id="export-summary">
+            <div class="export-row">
+              <span class="export-key">Output</span>
+              <span class="export-val" id="export-output-name">—</span>
+            </div>
+            <div class="export-row">
+              <span class="export-key">Format</span>
+              <span class="export-val">MP4 (H.264 / AAC 192k)</span>
+            </div>
+            <div class="export-row">
+              <span class="export-key">Encoder</span>
+              <span class="export-val">h264_videotoolbox (Apple Silicon)</span>
+            </div>
+          </div>
+
+          <button class="btn btn-export" id="btn-export" type="button">
+            <span class="btn-export-icon">⚡</span>
+            Export Video
+          </button>
+        </div>
+      </section>
+
+      <!-- ── Progress ── -->
+      <div class="progress-panel hidden" id="progress-panel">
+        <div class="progress-header">
+          <span class="progress-label" id="progress-label">Analyzing…</span>
+          <span class="progress-pct" id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+          <div class="progress-glow" id="progress-glow"></div>
+        </div>
+        <p class="progress-sub" id="progress-sub">Running FFmpeg…</p>
+      </div>
+
+      <!-- ── Success ── -->
+      <div class="success-panel hidden" id="success-panel">
+        <div class="success-icon">✅</div>
+        <h3 class="success-title">Export Complete!</h3>
+        <p class="success-path" id="success-path">—</p>
+        <div class="success-actions">
+          <button class="btn btn-primary" id="btn-open-finder" type="button">Reveal in Finder</button>
+          <button class="btn btn-secondary" id="btn-reset" type="button">Edit Another</button>
+        </div>
+      </div>
+
+    </main>
+
+    <footer class="app-footer">
+      Pythonic Accountant Video Editor · FFmpeg · Apple Silicon · EBU R128
+    </footer>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
